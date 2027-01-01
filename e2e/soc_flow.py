@@ -21,8 +21,43 @@ def validate(ticket):
     return None
 
 def redact(text):
+    # AWS access key identifiers
     text = re.sub(r"(?i)\bAKIA ?[A-Z0-9]{16}\b", "[AWS_KEY]", text)
-    return re.sub(r"[\w.+-]+@[\w-]+\.[\w.]+", "[EMAIL]", text)
+
+    # Email addresses
+    text = re.sub(r"[\w.+-]+@[\w-]+\.[\w.]+", "[EMAIL]", text)
+
+    # Passwords and common secret assignments
+    text = re.sub(
+        r"(?i)\b(password|passwd|pwd|secret|api_key|access_token)\s*[:=]\s*['\"]?[^,\s;'\"]+",
+        r"\1=[REDACTED]",
+        text
+    )
+
+    # Bearer authentication tokens
+    text = re.sub(
+        r"(?i)\bBearer\s+[A-Za-z0-9._~+/-]+=*",
+        "Bearer [REDACTED]",
+        text
+    )
+
+    # JWT tokens (three Base64URL segments)
+    text = re.sub(
+        r"\beyJ[A-Za-z0-9_-]*\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b",
+        "[JWT_REDACTED]",
+        text
+    )
+
+    # OpenSSH / PEM private-key blocks, including synthetic key material
+    text = re.sub(
+        r"-----BEGIN (?:OPENSSH |RSA |EC |DSA )?PRIVATE KEY-----.*?(?:-----END (?:OPENSSH |RSA |EC |DSA )?PRIVATE KEY-----|$)",
+        "[PRIVATE_KEY_REDACTED]",
+        text,
+        flags=re.IGNORECASE | re.DOTALL
+    )
+
+    return text
+
 
 def prepare(ticket):
     aliases, events = {}, []
@@ -62,6 +97,10 @@ def run(ticket, model=bedrock):
         result["stop_reason"] = stop
         if stop == "end_turn":
             answer = json.loads(text.strip().removeprefix("```json").removesuffix("```"))
+            if set(answer) != {"severity", "summary"}:
+                raise ValueError("unexpected or missing fields")
+            if not isinstance(answer["summary"], str) or len(answer["summary"]) > 1000 or re.search(r"<(?!invalid>)[/!a-zA-Z]", answer["summary"]):
+                raise ValueError("bad summary")
             said = answer["severity"]
             result.update(status="OK", model_severity=said, summary=str(answer["summary"]),
                           severity=max(floor, said, key=LEVELS.index))

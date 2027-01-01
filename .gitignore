@@ -38,3 +38,12 @@ __pycache__/
 .idea/
 .pytest_cache/
 .mypy_cache/
+
+# Local security lab files
+e2e/*.bak
+login_train.csv
+login_test.csv
+__pycache__/
+.pytest_cache/
+.venv/
+.env
