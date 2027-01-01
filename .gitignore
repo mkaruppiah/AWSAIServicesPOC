@@ -1,0 +1,40 @@
+﻿.venv/
+venv/
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+*.log
+.pytest_cache/
+.mypy_cache/
+.idea/
+.vscode/
+
+# Generated lab data and reports
+security_logs.json
+cloud_security_data.json
+cloud_security_data_remediated.json
+vulnerability_database.json
+maya_security_assessment_report.json
+agent_execution_history.json
+
+# Python environment
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# Credentials and configuration
+.env
+.env.*
+!.env.example
+.aws/
+*.pem
+*.key
+
+# Editor and test files
+.vscode/
+.idea/
+.pytest_cache/
+.mypy_cache/
