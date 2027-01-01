@@ -1,6 +1,8 @@
 ﻿import json
 from datetime import datetime
 
+from agent_operations import AGENTS, read_history
+
 def load_json(filename):
     with open(filename, "r") as file:
         return json.load(file)
@@ -10,18 +12,16 @@ vulnerabilities = load_json("vulnerability_database.json")
 cloud = load_json("cloud_security_data.json")
 remediated_cloud = load_json("cloud_security_data_remediated.json")
 
+# Latest recorded result per agent; history is oldest first.
+latest = {run["agent_id"]: run["status"] for run in read_history()}
+specialist_execution = {key: latest.get(key, "NOT_RUN") for key in AGENTS}
+
 report = {
     "project": "Maya AI Security Lab",
     "report_type": "Synthetic Enterprise Security Assessment",
     "generated_at": datetime.now().isoformat(),
 
-    "specialist_execution": {
-        "security_alert": "SUCCESS",
-        "ip_reputation": "SUCCESS",
-        "vulnerability": "SUCCESS",
-        "log_analysis": "SUCCESS",
-        "cloud_security": "SUCCESS"
-    },
+    "specialist_execution": specialist_execution,
 
     "authentication_findings": {
         "failed_login_attempts": sum(
@@ -52,5 +52,6 @@ print("Failed login attempts:",
       report["authentication_findings"]["failed_login_attempts"])
 print("Successful login attempts:",
       report["authentication_findings"]["successful_login_attempts"])
-print("Specialists executed:", len(report["specialist_execution"]))
+print("Specialists executed:",
+      sum(1 for status in specialist_execution.values() if status != "NOT_RUN"))
 print("Report generated: maya_security_assessment_report.json")

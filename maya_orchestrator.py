@@ -1,62 +1,20 @@
-﻿import subprocess
-import sys
-from datetime import datetime
+﻿from datetime import datetime
 
-SPECIALISTS = {
-    "security_alert": "security_agent.py",
-    "ip_reputation": "ip_reputation_agent.py",
-    "vulnerability": "vulnerability_agent.py",
-    "log_analysis": "log_analysis_agent.py",
-    "cloud_security": "cloud_security_agent.py"
-}
+from agent_operations import AGENTS, run_script
 
-def execute_specialist(name, script):
+def execute_specialist(name):
 
     print("\n" + "=" * 65)
     print("EXECUTING SPECIALIST:", name.upper())
     print("=" * 65)
 
-    try:
-        result = subprocess.run(
-            [sys.executable, script],
-            capture_output=True,
-            text=True,
-            timeout=180
-        )
+    record = run_script(name)
+    print(record["output"])
 
-        if result.returncode == 0:
-            print(result.stdout)
-            return {
-                "specialist": name,
-                "status": "SUCCESS",
-                "output": result.stdout
-            }
+    if record["status"] != "SUCCESS":
+        print("ERROR:", record["error"])
 
-        print("ERROR:", result.stderr)
-
-        return {
-            "specialist": name,
-            "status": "FAILED",
-            "output": result.stderr
-        }
-
-    except subprocess.TimeoutExpired:
-        print("Execution timed out.")
-
-        return {
-            "specialist": name,
-            "status": "TIMEOUT",
-            "output": "Execution exceeded 180 seconds."
-        }
-
-    except Exception as error:
-        print("Execution error:", str(error))
-
-        return {
-            "specialist": name,
-            "status": "FAILED",
-            "output": str(error)
-        }
+    return {"specialist": name, "status": record["status"]}
 
 
 def main():
@@ -64,19 +22,7 @@ def main():
     print("\n===== MAYA AI MULTI-AGENT SECURITY ORCHESTRATOR =====")
     print("Started:", datetime.now().isoformat())
 
-    selected_agents = [
-        "security_alert",
-        "ip_reputation",
-        "vulnerability",
-        "log_analysis",
-        "cloud_security"
-    ]
-
-    results = []
-
-    for agent_name in selected_agents:
-        script = SPECIALISTS[agent_name]
-        results.append(execute_specialist(agent_name, script))
+    results = [execute_specialist(agent_name) for agent_name in AGENTS]
 
     print("\n===== EXECUTION SUMMARY =====")
 

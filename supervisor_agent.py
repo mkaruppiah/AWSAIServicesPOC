@@ -10,6 +10,7 @@ model = BedrockModel(
 
 supervisor = Agent(
     model=model,
+    callback_handler=None,
     system_prompt="""
 You are MAYA AI SECURITY SUPERVISOR.
 

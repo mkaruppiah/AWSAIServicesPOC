@@ -1,4 +1,5 @@
-﻿from strands import Agent
+﻿import sys
+from strands import Agent
 from strands.models import BedrockModel
 
 model = BedrockModel(
@@ -10,6 +11,7 @@ model = BedrockModel(
 
 agent = Agent(
     model=model,
+    callback_handler=None,
     system_prompt="""
 You are Maya AI Security Analyst.
 
@@ -52,3 +54,4 @@ except Exception as error:
     print("\nAGENT EXECUTION ERROR:")
     print(type(error).__name__)
     print(str(error))
+    sys.exit(1)

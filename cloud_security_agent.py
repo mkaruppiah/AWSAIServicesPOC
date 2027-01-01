@@ -1,4 +1,5 @@
 ﻿import json
+import sys
 from strands import Agent, tool
 from strands.models import BedrockModel
 
@@ -21,6 +22,7 @@ model = BedrockModel(
 
 agent = Agent(
     model=model,
+    callback_handler=None,
     tools=[inspect_cloud_resources],
     system_prompt="""
 You are Maya AI Cloud Security Analyst.
@@ -59,3 +61,4 @@ except Exception as error:
     print("\nAGENT EXECUTION ERROR:")
     print(type(error).__name__)
     print(str(error))
+    sys.exit(1)

@@ -1,4 +1,4 @@
-﻿import json
+import json
 import subprocess
 import sys
 import threading
@@ -6,7 +6,7 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Header, HTTPException
 
 BASE_DIR = Path(__file__).resolve().parent
 HISTORY_FILE = BASE_DIR / "agent_execution_history.json"
@@ -54,6 +54,47 @@ def save_history(history):
     )
 
 
+def run_script(agent_id):
+    """Run one agent, record the result in the history and return it."""
+    agent = AGENTS[agent_id]
+    started = time.time()
+
+    try:
+        result = subprocess.run(
+            # UTF-8 mode stops Windows pipes failing on characters in model output.
+            [sys.executable, "-X", "utf8", str(BASE_DIR / agent["script"])],
+            cwd=str(BASE_DIR),
+            capture_output=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=180,
+            shell=False
+        )
+        status = "SUCCESS" if result.returncode == 0 else "FAILED"
+        output = (result.stdout or "")[-12000:]
+        error = (result.stderr or "")[-4000:]
+
+    except subprocess.TimeoutExpired:
+        status = "TIMEOUT"
+        output = ""
+        error = "Agent execution exceeded the 180-second timeout."
+
+    record = {
+        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "agent_id": agent_id,
+        "agent_name": agent["name"],
+        "status": status,
+        "duration_seconds": round(time.time() - started, 2),
+        "output": output,
+        "error": error
+    }
+
+    history = read_history()
+    history.append(record)
+    save_history(history)
+    return record
+
+
 @router.get("/api/agents")
 def list_agents():
     return {
@@ -74,9 +115,19 @@ def agent_history():
 
 
 @router.post("/api/agents/{agent_name}/run")
-def run_agent(agent_name: str):
+def run_agent(agent_name: str, x_maya_run: str = Header(default="")):
+    # Another website cannot add this header without permission the app never grants.
+    if x_maya_run != "1":
+        raise HTTPException(status_code=403, detail="Missing X-Maya-Run header")
+
     if agent_name not in AGENTS:
         raise HTTPException(status_code=404, detail="Unknown agent")
+
+    if not (BASE_DIR / AGENTS[agent_name]["script"]).is_file():
+        raise HTTPException(
+            status_code=404,
+            detail=f"Agent script not found: {AGENTS[agent_name]['script']}"
+        )
 
     if not run_lock.acquire(blocking=False):
         raise HTTPException(
@@ -84,53 +135,7 @@ def run_agent(agent_name: str):
             detail="Another agent is currently running. Try again later."
         )
 
-    started = time.time()
-    agent = AGENTS[agent_name]
-    script_path = BASE_DIR / agent["script"]
-
     try:
-        if not script_path.is_file():
-            raise HTTPException(
-                status_code=404,
-                detail=f"Agent script not found: {agent['script']}"
-            )
-
-        try:
-            result = subprocess.run(
-                [sys.executable, str(script_path)],
-                cwd=str(BASE_DIR),
-                capture_output=True,
-                text=True,
-                timeout=180,
-                shell=False
-            )
-
-            status = "SUCCESS" if result.returncode == 0 else "FAILED"
-            output = (result.stdout or "")[-12000:]
-            error = (result.stderr or "")[-4000:]
-
-        except subprocess.TimeoutExpired as exc:
-            status = "TIMEOUT"
-            output = str(exc.stdout or "")[-12000:]
-            error = "Agent execution exceeded the 180-second timeout."
-
-        duration = round(time.time() - started, 2)
-
-        record = {
-            "timestamp": datetime.now(timezone.utc).isoformat(),
-            "agent_id": agent_name,
-            "agent_name": agent["name"],
-            "status": status,
-            "duration_seconds": duration,
-            "output": output,
-            "error": error
-        }
-
-        history = read_history()
-        history.append(record)
-        save_history(history)
-
-        return record
-
+        return run_script(agent_name)
     finally:
         run_lock.release()

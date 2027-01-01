@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAYA AI | Security Operations Center</title>
+<link rel="icon" href="/static/favicon.svg">
+<link rel="stylesheet" href="/static/dashboard.css">
+<script src="/static/dashboard.js" defer></script>
+</head>
+<body>
+<header>
+  <div>
+    <h1>MAYA AI <span>Security Operations Center</span></h1>
+    <p class="muted">Synthetic lab data. No production AWS changes.</p>
+  </div>
+  <div class="actions">
+    <span id="health" class="badge" role="status">Checking</span>
+    <span id="updated" class="muted"></span>
+    <button type="button" id="refresh" class="ghost">Refresh</button>
+    <a class="button ghost" href="/api/report/download">Download report</a>
+  </div>
+</header>
+
+<nav aria-label="Sections">
+  <a href="#overview">Overview</a>
+  <a href="#signins">Sign-ins</a>
+  <a href="#vulnerabilities">Vulnerabilities</a>
+  <a href="#cloud">Cloud</a>
+  <a href="#agents">Agents</a>
+</nav>
+
+<main>
+  <div id="notice" class="notice" role="alert" hidden></div>
+
+  <section id="overview" aria-label="Overview">
+    <div class="tiles">
+      <a class="tile" href="#signins">
+        <span class="label">Failed sign-in attempts</span>
+        <strong id="failed">--</strong>
+        <span class="muted" id="failedNote"></span>
+      </a>
+      <a class="tile" href="#vulnerabilities">
+        <span class="label">Critical and high vulnerabilities</span>
+        <strong id="urgent">--</strong>
+        <span class="muted" id="urgentNote"></span>
+      </a>
+      <a class="tile" href="#cloud">
+        <span class="label">Cloud posture score</span>
+        <strong id="score">--</strong>
+        <span class="meter"><span id="scoreBar"></span></span>
+        <span class="muted" id="scoreNote"></span>
+      </a>
+      <a class="tile" href="#agents">
+        <span class="label">Agents passing on last run</span>
+        <strong id="agentScore">--</strong>
+        <span class="muted" id="agentNote"></span>
+      </a>
+    </div>
+  </section>
+
+  <section id="signins">
+    <div class="heading">
+      <h2>Sign-in activity and threat intelligence</h2>
+    </div>
+    <p class="muted">Each log event matched against the synthetic intelligence list.</p>
+    <div class="card table-wrap">
+      <table>
+        <thead><tr>
+          <th>Source IP</th><th>Account</th><th>Result</th><th>Attempts</th>
+          <th>Reputation</th><th class="num">Risk</th><th>Indicator</th>
+        </tr></thead>
+        <tbody id="signinRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="vulnerabilities">
+    <div class="heading">
+      <h2>Vulnerabilities</h2>
+      <div class="filters">
+        <div id="severityFilter" role="group" aria-label="Filter by severity"></div>
+        <input id="search" type="search" placeholder="Search ID or asset" aria-label="Search vulnerabilities">
+      </div>
+    </div>
+    <p class="muted">Select an ID to see the description and remediation.</p>
+    <div class="card table-wrap">
+      <table>
+        <thead><tr>
+          <th>Vulnerability</th><th>Severity</th><th class="num">CVSS</th><th>Asset</th><th>Exposure</th>
+        </tr></thead>
+        <tbody id="vulnRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="cloud">
+    <div class="heading">
+      <h2>Cloud security checks</h2>
+      <label class="toggle"><input type="checkbox" id="failingOnly"> Show only checks that failed before</label>
+    </div>
+    <p class="muted">Simulated remediation on local JSON. Missing data counts as a fail.</p>
+    <div class="card table-wrap">
+      <table>
+        <thead><tr><th>Resource</th><th>Control</th><th>Before</th><th>After</th></tr></thead>
+        <tbody id="cloudRows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="agents">
+    <div class="heading">
+      <h2>Specialist agents</h2>
+      <button type="button" id="runAll">Run all agents</button>
+    </div>
+    <p class="muted">Each run calls Amazon Bedrock and is billed to your AWS account.</p>
+    <div id="agentCards" class="agents"></div>
+  </section>
+</main>
+
+<footer class="muted">MAYA AI Security Operations Center | MRDJ</footer>
+</body>
+</html>

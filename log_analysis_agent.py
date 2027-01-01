@@ -1,4 +1,5 @@
 ﻿import json
+import sys
 from strands import Agent, tool
 from strands.models import BedrockModel
 
@@ -21,6 +22,7 @@ model = BedrockModel(
 
 agent = Agent(
     model=model,
+    callback_handler=None,
     tools=[retrieve_security_logs],
     system_prompt="""
 You are an enterprise authentication telemetry analyst.
@@ -47,3 +49,4 @@ except Exception as error:
     print("\nAGENT EXECUTION ERROR:")
     print(type(error).__name__)
     print(str(error))
+    sys.exit(1)
