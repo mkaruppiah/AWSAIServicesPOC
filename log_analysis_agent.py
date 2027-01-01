@@ -1,12 +1,16 @@
-﻿import json
+import json
 import sys
 from agent_output import print_answer
 from strands import Agent, tool
 from strands.models import BedrockModel
 from log_guard import screen
+from pseudonym import pseudonymise
 
 with open("security_logs.json", "r") as file:
     security_logs, rejected_fields, minimum_severity = screen(json.load(file))
+
+
+security_logs, aliases = pseudonymise(security_logs)
 
 
 @tool
@@ -48,6 +52,7 @@ try:
     print("Minimum severity (set by code):", minimum_severity)
     print("Rejected fields:", ", ".join(rejected_fields) or "none")
     print_answer("MAYA AI SECURITY LOG ANALYST", result)
+    print("Aliases (kept on this machine):", aliases)
 
 except Exception as error:
     print("\nAGENT EXECUTION ERROR:")

@@ -1,0 +1,1 @@
+Leaked AWS access key: deactivate the key, review CloudTrail for its use, remove unknown resources, issue a new key only if needed.

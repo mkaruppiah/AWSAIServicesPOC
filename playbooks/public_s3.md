@@ -1,0 +1,1 @@
+Publicly readable S3 bucket: turn on Block Public Access, review access logs, check what data was exposed, notify the data owner.
