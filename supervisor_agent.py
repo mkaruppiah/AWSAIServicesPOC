@@ -1,4 +1,5 @@
-﻿from strands import Agent
+﻿from agent_output import print_answer
+from strands import Agent
 from strands.models import BedrockModel
 
 model = BedrockModel(
@@ -43,5 +44,4 @@ result = supervisor(
     "Which specialist agents should investigate these findings?"
 )
 
-print("\n===== MAYA AI SECURITY SUPERVISOR =====\n")
-print(result)
+print_answer("MAYA AI SECURITY SUPERVISOR", result)

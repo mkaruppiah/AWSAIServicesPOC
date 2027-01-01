@@ -1,5 +1,6 @@
 ﻿import json
 import sys
+from agent_output import print_answer
 from strands import Agent, tool
 from strands.models import BedrockModel
 
@@ -42,8 +43,7 @@ try:
         "successful login activity and recommended account protection measures."
     )
 
-    print("\n===== MAYA AI SECURITY LOG ANALYST =====\n")
-    print(result)
+    print_answer("MAYA AI SECURITY LOG ANALYST", result)
 
 except Exception as error:
     print("\nAGENT EXECUTION ERROR:")

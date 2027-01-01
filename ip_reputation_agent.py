@@ -1,4 +1,5 @@
-﻿from strands import Agent, tool
+﻿from agent_output import print_answer
+from strands import Agent, tool
 from strands.models import BedrockModel
 from threat_data import lookup
 
@@ -34,5 +35,4 @@ result = agent(
     "Check its reputation and explain the risk and recommended defensive actions."
 )
 
-print("\n===== MAYA AI IP REPUTATION ANALYST =====\n")
-print(result)
+print_answer("MAYA AI IP REPUTATION ANALYST", result)

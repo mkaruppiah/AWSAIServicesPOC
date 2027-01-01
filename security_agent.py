@@ -1,4 +1,5 @@
 ﻿import sys
+from agent_output import print_answer
 from strands import Agent
 from strands.models import BedrockModel
 
@@ -47,8 +48,7 @@ Limit the response to approximately 600 words.
 try:
     result = agent(question)
 
-    print("\n===== MAYA AI SECURITY ANALYST =====\n")
-    print(result)
+    print_answer("MAYA AI SECURITY ANALYST", result)
 
 except Exception as error:
     print("\nAGENT EXECUTION ERROR:")

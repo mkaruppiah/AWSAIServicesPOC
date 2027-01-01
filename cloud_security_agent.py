@@ -1,5 +1,6 @@
 ﻿import json
 import sys
+from agent_output import print_answer
 from strands import Agent, tool
 from strands.models import BedrockModel
 
@@ -54,8 +55,7 @@ try:
         "and recommend remediation."
     )
 
-    print("\n===== MAYA AI CLOUD SECURITY ANALYST =====\n")
-    print(result)
+    print_answer("MAYA AI CLOUD SECURITY ANALYST", result)
 
 except Exception as error:
     print("\nAGENT EXECUTION ERROR:")
